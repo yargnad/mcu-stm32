@@ -74,6 +74,16 @@ The firmware reserves space for **up to 4 small models**:
 
 Models **must not run in ISR context**—scheduled in main loop or dedicated task.
 
+### Elemental Bus (MCU-generated values)
+The MCU should produce an elemental bus when sensor fusion reduces environment and gesture frames into expressive control primitives. The elemental bus is sent as a compact message type (`0x20`):
+
+Payload (example):
+```
+ELEM: [earth: u8, air: u8, water: u8, fire: u8]
+```
+
+Each value is a normalized 8-bit signed value representing the range [-127..127] to save bandwidth. Linux decodes these to floats and applies engine-specific scaling.
+
 ---
 
 ## Link Protocol
@@ -92,6 +102,7 @@ Compact binary frames over UART or USB CDC:
 - `0x03` - Radar frame (position/velocity)
 - `0x04` - E-field/ToF event
 - `0x10` - Inference result (model ID + output vector)
+- `0x20` - Elemental bus (Earth, Air, Water, Fire) — normalized 8-bit values per element in a compact payload
 - `0xF0` - Heartbeat / keepalive
 - `0xFF` - Error / diagnostic
 
